@@ -1,0 +1,21 @@
+# Build artifacts
+build/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+
+# Arduino IDE
+*.ino.cpp
+
+# macOS
+.DS_Store
+._*
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

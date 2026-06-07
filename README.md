@@ -29,8 +29,7 @@ This is a raycaster-based first-person shooter inspired by the original DOOM, ru
 |---|---|---|
 | ESP32 DevKit V1 (30-pin) | 1 | Any ESP32 with ADC pins on GPIO 34/35 works |
 | SSD1306 OLED Display (128×64, I2C) | 1 | I2C address must be `0x3C` |
-| Analog Joystick Module (KY-023) | 1 | Has VRx, VRy analog outputs + SW button |
-| Tactile Push Button | 1 | For the FIRE action |
+| Analog Joystick Module (KY-023) | 1 | Has VRx, VRy analog outputs + SW (click) button |
 | Breadboard | 1 | For prototyping connections |
 | Jumper Wires (M-M, M-F) | ~10 | For wiring everything together |
 | Micro-USB Cable | 1 | For programming and powering the ESP32 |
@@ -56,20 +55,13 @@ This is a raycaster-based first-person shooter inspired by the original DOOM, ru
 |---|---|---|---|
 | **VRx** (X-axis) | **GPIO 34** | ADC1_CH6 | Analog input for Left/Right |
 | **VRy** (Y-axis) | **GPIO 35** | ADC1_CH7 | Analog input for Forward/Back |
+| **SW** (Click) | **GPIO 27** | Digital | Fire button (uses internal pull-up) |
 | **+5V / VCC** | **3.3V** | — | Power (3.3V on ESP32) |
 | **GND** | **GND** | — | Ground |
-| **SW** (Button) | *Not used* | — | Joystick button is unused in this build |
 
 > **Joystick thresholds:** The code reads analog values (0–4095 range on ESP32). Left/Up is triggered below `1200`, Right/Down is triggered above `2800`. The joystick center rests around ~2048.
 
-### Fire Button
-
-| Button Pin | ESP32 Pin | GPIO | Notes |
-|---|---|---|---|
-| **One leg** | **GPIO 27** | — | Connected with internal pull-up resistor |
-| **Other leg** | **GND** | — | Ground |
-
-> The fire button uses `INPUT_PULLUP` mode — it reads `LOW` when pressed. No external resistor needed.
+> The **SW (click) button** on the joystick module acts as the fire button. It uses `INPUT_PULLUP` mode — reads `LOW` when the joystick is pressed down. No external resistor needed.
 
 ### Wiring Diagram (Text)
 
@@ -81,16 +73,14 @@ ESP32 DevKit V1
 │             ├────── Joystick VCC
 │             │
 │  GND ───────┼────── OLED GND
-│             ├────── Joystick GND
-│             └────── Fire Button (one leg)
+│             └────── Joystick GND
 │                      │
 │  GPIO 21 (SDA) ───── OLED SDA
 │  GPIO 22 (SCL) ───── OLED SCL
 │                      │
 │  GPIO 34 ──────────── Joystick VRx (X-axis → Left/Right)
 │  GPIO 35 ──────────── Joystick VRy (Y-axis → Forward/Back)
-│                      │
-│  GPIO 27 ──────────── Fire Button (other leg)
+│  GPIO 27 ──────────── Joystick SW  (Click → Fire)
 │                      │
 └──────────────────────┘
 ```
@@ -103,7 +93,7 @@ ESP32 DevKit V1
 | 22 | I2C SCL (OLED) | Output | I2C |
 | 34 | Joystick X-axis | Input | Analog (ADC) |
 | 35 | Joystick Y-axis | Input | Analog (ADC) |
-| 27 | Fire Button | Input | Digital (Pull-up) |
+| 27 | Joystick SW (Fire) | Input | Digital (Pull-up) |
 
 > **Note:** GPIO 34 and 35 are input-only pins on the ESP32 — they cannot be used as outputs. This is fine since we only read analog values from them.
 

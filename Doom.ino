@@ -64,7 +64,7 @@ void jumpTo(uint8_t target_scene) {
 
 // Finds the player in the map
 void initializeLevel(const uint8_t level[]) {
-  for (uint8_t y = LEVEL_HEIGHT - 1; y >= 0; y--) {
+  for (int y = LEVEL_HEIGHT - 1; y >= 0; y--) {
     for (uint8_t x = 0; x < LEVEL_WIDTH; x++) {
       uint8_t block = getBlockAt(level, x, y);
 
@@ -290,6 +290,15 @@ void updateEntities(const uint8_t level[]) {
 
     // too far away. put it in doze mode
     if (entity[i].distance > MAX_ENTITY_DISTANCE) {
+      // Track consumed entities (dead enemies, picked-up items) to prevent respawning
+      if ((entity[i].state == S_DEAD || entity[i].state == S_HIDDEN)
+          && num_static_entities < MAX_STATIC_ENTITIES) {
+        static_entity[num_static_entities].uid = entity[i].uid;
+        static_entity[num_static_entities].x = (uint8_t)entity[i].pos.x;
+        static_entity[num_static_entities].y = (uint8_t)entity[i].pos.y;
+        static_entity[num_static_entities].active = false;
+        num_static_entities++;
+      }
       removeEntity(entity[i].uid);
       // don't increase 'i', since current one has been removed
       continue;
@@ -485,7 +494,7 @@ void renderMap(const uint8_t level[], double view_height) {
           if (coords_distance(&(player.pos), &map_coords) <
               MAX_ENTITY_DISTANCE) {
             UID uid = create_uid(block, map_x, map_y);
-            if (last_uid != uid && !isSpawned(uid)) {
+            if (last_uid != uid && !isSpawned(uid) && !isStatic(uid)) {
               spawnEntity(block, map_x, map_y);
               last_uid = uid;
             }
@@ -719,6 +728,10 @@ void loopGamePlay() {
   double view_height;
   double jogging;
   uint8_t fade = GRADIENT_COUNT - 1;
+
+  // Reset entity tracking for a fresh game
+  num_entities = 0;
+  num_static_entities = 0;
 
   initializeLevel(sto_level_1);
 

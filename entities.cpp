@@ -10,6 +10,6 @@ Entity create_entity(uint8_t type, uint8_t x,  uint8_t y, uint8_t initialState, 
   return new_entity;
 }
 
-StaticEntity crate_static_entity(UID uid, uint8_t x,  uint8_t y, bool active) {
+StaticEntity create_static_entity(UID uid, uint8_t x,  uint8_t y, bool active) {
   return { uid, x, y, active };
 }

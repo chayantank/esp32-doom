@@ -664,7 +664,7 @@ void renderGun(uint8_t gun_pos, double amount_jogging) {
                        BMP_FIRE_HEIGHT, 1);
   }
 
-  // Don't draw over the hud!
+  // Don't draw over the hud
   uint8_t clip_height = max(0, min(y + BMP_GUN_HEIGHT, RENDER_HEIGHT) - y);
 
   // Draw the gun (black mask + actual sprite).

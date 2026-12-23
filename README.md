@@ -2,7 +2,9 @@
 
 A fully playable **DOOM-style FPS game** running on an **ESP32 DevKit V1** with a **128×64 SSD1306 OLED display** and a **joystick + button** for input. Features raycasting-based 3D rendering, enemy AI, shooting mechanics, item pickups, and a level based on Wolfenstein 3D's E1M1.
 
-**Author:** Chayan Tank
+**An ESP32 port of [doom-nano](https://github.com/daveruiz/doom-nano) by [daveruiz](https://github.com/daveruiz).** The original runs on an Arduino Uno or Nano with buttons. Most of the code here is theirs: the raycasting engine, enemies, level and HUD. I ported it to the ESP32 and changed the controls to an analog joystick.
+
+**ESP32 port:** Chayan Tank
 
 ---
 
@@ -250,10 +252,11 @@ Edit [`constants.h`](constants.h):
 
 ## 📜 Credits & License
 
+- **Original game and engine:** [doom-nano](https://github.com/daveruiz/doom-nano) by [daveruiz](https://github.com/daveruiz), with display and sound work by [@miracoly](https://github.com/miracoli), as credited there
+- **Sprites:** the original project took them from [The Spriters Resource](https://www.spriters-resource.com)
 - **DOOM** is a registered trademark of id Software / Bethesda Softworks
 - Raycasting algorithm based on [Lode's Raycasting Tutorial](https://lodev.org/cgtutor/raycasting.html)
 - Level layout based on **Wolfenstein 3D E1M1**
-- ESP32 port and modifications by **Chayan Tank**
-- Original Arduino DOOM project adapted for ESP32 with joystick input
+- ESP32 port and joystick controls by **Chayan Tank**
 
 This project is for **educational and personal use only**. Not affiliated with id Software.

@@ -157,7 +157,6 @@ Go to **Sketch → Include Library → Manage Libraries** and install:
 | Joystick Left (X-axis < 1200) | Turn Left |
 | Joystick Right (X-axis > 2800) | Turn Right |
 | Fire Button (GPIO 27) | Shoot / Start Game |
-| Joystick Left + Right simultaneously | Return to Intro Screen |
 
 ---
 

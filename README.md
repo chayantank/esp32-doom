@@ -1,31 +1,21 @@
-# 🎮 DOOM on ESP32
+# Doom on the ESP32
 
-A fully playable **DOOM-style FPS game** running on an **ESP32 DevKit V1** with a **128×64 SSD1306 OLED display** and a **joystick + button** for input. Features raycasting-based 3D rendering, enemy AI, shooting mechanics, item pickups, and a level based on Wolfenstein 3D's E1M1.
+A small first-person shooter for the ESP32, played with a joystick on a 128×64 OLED screen. It draws a 3D view by raycasting, at about 15 frames per second.
 
-**An ESP32 port of [doom-nano](https://github.com/daveruiz/doom-nano) by [daveruiz](https://github.com/daveruiz).** The original runs on an Arduino Uno or Nano with buttons. Most of the code here is theirs: the raycasting engine, enemies, level and HUD. I ported it to the ESP32 and changed the controls to an analog joystick.
+**This is an ESP32 port of [doom-nano](https://github.com/daveruiz/doom-nano) by [daveruiz](https://github.com/daveruiz).** The original runs on an Arduino Uno or Nano with buttons. Most of the code here is theirs: the raycasting engine, enemies, level and HUD. I ported it to the ESP32 and changed the controls to an analog joystick.
 
-**ESP32 port:** Chayan Tank
-
----
-
-## 📸 What It Does
-
-This is a raycaster-based first-person shooter inspired by the original DOOM, running entirely on an ESP32 microcontroller. The game renders a 3D perspective view on a tiny 128×64 monochrome OLED screen at ~15 FPS using an optimized raycasting engine.
-
-### Features
-- **Raycasted 3D environment** with gradient-based lighting/shading
-- **Enemies (Imps)** with basic AI — they walk toward you, throw fireballs, and perform melee attacks
-- **Shooting mechanics** with animated gun sprite and muzzle flash
-- **Collectable items** — health medikits and keys
+## Features
+- **3D view by raycasting**, with walls that get darker with distance
+- **Enemies (Imps)** that walk toward you, throw fireballs, and perform melee attacks
+- **Shooting** with an animated gun and muzzle flash
+- **Items to collect**: health medikits and keys
 - **HUD** displaying health and key count
 - **Intro screen** with DOOM logo
 - **Fade-in/fade-out transitions** between scenes
 - **FPS counter** displayed during gameplay
 - **Level based on Wolfenstein 3D E1M1** stored in PROGMEM
 
----
-
-## 🧰 Components Required
+## Components Required
 
 | Component | Quantity | Notes |
 |---|---|---|
@@ -36,11 +26,9 @@ This is a raycaster-based first-person shooter inspired by the original DOOM, ru
 | Jumper Wires (M-M, M-F) | ~10 | For wiring everything together |
 | Micro-USB Cable | 1 | For programming and powering the ESP32 |
 
----
+## Pin Mapping & Wiring
 
-## 🔌 Pin Mapping & Wiring
-
-### OLED Display (I2C — SSD1306 128×64)
+### OLED Display (I2C, SSD1306 128×64)
 
 | OLED Pin | ESP32 Pin | Notes |
 |---|---|---|
@@ -51,19 +39,19 @@ This is a raycaster-based first-person shooter inspired by the original DOOM, ru
 
 > The display uses I2C address `0x3C` (set in `display.h` line 61). If your display uses `0x3D`, change this value in the code.
 
-### Joystick (Analog — KY-023 or similar)
+### Joystick (analog, KY-023 or similar)
 
 | Joystick Pin | ESP32 Pin | GPIO | Notes |
 |---|---|---|---|
 | **VRx** (X-axis) | **GPIO 34** | ADC1_CH6 | Analog input for Left/Right |
 | **VRy** (Y-axis) | **GPIO 35** | ADC1_CH7 | Analog input for Forward/Back |
 | **SW** (Click) | **GPIO 27** | Digital | Fire button (uses internal pull-up) |
-| **+5V / VCC** | **3.3V** | — | Power (3.3V on ESP32) |
-| **GND** | **GND** | — | Ground |
+| **+5V / VCC** | **3.3V** | | Power (3.3V on ESP32) |
+| **GND** | **GND** | | Ground |
 
 > **Joystick thresholds:** The code reads analog values (0–4095 range on ESP32). Left/Up is triggered below `1200`, Right/Down is triggered above `2800`. The joystick center rests around ~2048.
 
-> The **SW (click) button** on the joystick module acts as the fire button. It uses `INPUT_PULLUP` mode — reads `LOW` when the joystick is pressed down. No external resistor needed.
+> The **SW (click) button** on the joystick module acts as the fire button. It uses `INPUT_PULLUP` mode and reads `LOW` when the joystick is pressed down. No external resistor needed.
 
 ### Wiring Diagram (Text)
 
@@ -87,7 +75,7 @@ ESP32 DevKit V1
 └──────────────────────┘
 ```
 
-### Summary Table — All Active Pins
+### All pins in use
 
 | GPIO | Function | Direction | Type |
 |---|---|---|---|
@@ -97,11 +85,9 @@ ESP32 DevKit V1
 | 35 | Joystick Y-axis | Input | Analog (ADC) |
 | 27 | Joystick SW (Fire) | Input | Digital (Pull-up) |
 
-> **Note:** GPIO 34 and 35 are input-only pins on the ESP32 — they cannot be used as outputs. This is fine since we only read analog values from them.
+> **Note:** GPIO 34 and 35 are input-only pins on the ESP32. That is fine here, because the game only reads them.
 
----
-
-## 🛠️ Software Setup (Arduino IDE)
+## Software Setup (Arduino IDE)
 
 ### 1. Install Arduino IDE
 Download from [arduino.cc](https://www.arduino.cc/en/software) (version 2.x recommended).
@@ -123,7 +109,7 @@ Go to **Sketch → Include Library → Manage Libraries** and install:
 | **Adafruit SSD1306** | Adafruit | OLED display driver |
 | **Adafruit GFX Library** | Adafruit | Graphics primitives (dependency of SSD1306) |
 
-> When installing Adafruit SSD1306, it will prompt you to also install Adafruit GFX and Adafruit BusIO — click **"Install All"**.
+> When installing Adafruit SSD1306, it will prompt you to also install Adafruit GFX and Adafruit BusIO. Click **"Install All"**.
 
 ### 4. Select Board & Port
 1. **Tools → Board** → Select **"ESP32 Dev Module"** (under ESP32 Arduino)
@@ -133,22 +119,18 @@ Go to **Sketch → Include Library → Manage Libraries** and install:
    - Flash Frequency: `80MHz`
    - Partition Scheme: `Default 4MB with spiffs`
 
----
-
-## 📤 Upload Instructions
+## Upload Instructions
 
 1. **Connect** your ESP32 to your computer via Micro-USB
 2. **Open** the `Doom.ino` file in Arduino IDE (it will load all the other `.h` and `.cpp` files automatically since they're in the same folder)
-3. **Verify** the sketch by clicking the ✓ (checkmark) button — it should compile without errors
-4. **Upload** by clicking the → (arrow) button
+3. **Verify** the sketch with the checkmark button. It should compile without errors
+4. **Upload** with the arrow button
 5. If the upload fails with a connection error, **hold the BOOT button** on your ESP32 while the IDE shows `"Connecting..."`, then release it once upload begins
 6. Open **Serial Monitor** (Tools → Serial Monitor, set baud to `115200`) to see debug output
 
 > **First boot:** The OLED should display the DOOM logo intro screen. Press the fire button (GPIO 27) to start the game.
 
----
-
-## 🎮 Controls
+## Controls
 
 | Input | Action |
 |---|---|
@@ -158,9 +140,7 @@ Go to **Sketch → Include Library → Manage Libraries** and install:
 | Joystick Right (X-axis > 2800) | Turn Right |
 | Fire Button (GPIO 27) | Shoot / Start Game |
 
----
-
-## 📂 Project Structure
+## Project Structure
 
 ```
 Doom/
@@ -177,16 +157,14 @@ Doom/
 ├── types.cpp         # UID creation, distance calculation, coordinate helpers
 ├── level.h           # Level map data (Wolfenstein 3D E1M1) stored in PROGMEM
 ├── sprites.h         # All bitmap sprites (logo, gun, enemies, items, font, gradients)
-├── sound.h           # Sound stubs (sound is disabled — all sounds are dummy/no-op)
+├── sound.h           # Sound stubs (sound is switched off)
 └── README.md         # This file
 ```
 
----
-
-## 🧠 How It Works
+## How It Works
 
 ### Raycasting Engine
-The core rendering uses a **DDA (Digital Differential Analyzer) raycasting algorithm** — the same technique used by Wolfenstein 3D. For each vertical column of the screen:
+The core rendering uses a **DDA (Digital Differential Analyzer) raycasting algorithm**, the same technique used by Wolfenstein 3D. For each vertical column of the screen:
 1. A ray is cast from the player's position into the map
 2. The ray steps through the grid until it hits a wall
 3. The wall distance determines the height of the vertical line drawn
@@ -206,23 +184,19 @@ The code uses `OPTIMIZE_SSD1306` to bypass Adafruit's `drawPixel()` and writes d
 - Sprites and font data are also stored in `PROGMEM`
 - A **Z-buffer** is maintained for proper sprite depth sorting
 
----
-
-## ⚠️ Troubleshooting
+## Troubleshooting
 
 | Problem | Solution |
 |---|---|
-| **OLED shows nothing** | Check I2C wiring (SDA→21, SCL→22). Verify address is `0x3C` — some displays use `0x3D`. Run an I2C scanner sketch to verify. |
+| **OLED shows nothing** | Check I2C wiring (SDA→21, SCL→22). Verify address is `0x3C`; some displays use `0x3D`. Run an I2C scanner sketch to verify. |
 | **Joystick doesn't respond** | Make sure VRx→GPIO34 and VRy→GPIO35. These are ADC1 pins. Do NOT use ADC2 pins (they conflict with WiFi). |
 | **Joystick axes are swapped** | Swap the `JOY_X` and `JOY_Y` pin definitions in `constants.h` |
 | **Joystick is inverted** | Flip the `<` and `>` comparisons in `input.cpp` for the affected axis |
 | **Upload fails** | Hold the **BOOT** button during upload. Make sure the correct port is selected. |
 | **Serial shows "SSD1306 allocation failed"** | The display isn't detected on I2C. Check wiring and power. |
-| **Game is too slow** | This is normal — it targets ~15 FPS on an ESP32. The `FRAME_TIME` in `constants.h` controls this. |
+| **Game is too slow** | The game aims for ~15 FPS on an ESP32. The `FRAME_TIME` in `constants.h` controls this. |
 
----
-
-## 🔧 Customization
+## Customization
 
 ### Changing Pin Assignments
 Edit [`constants.h`](constants.h) to change any pin:
@@ -233,7 +207,7 @@ Edit [`constants.h`](constants.h) to change any pin:
 ```
 
 ### Adjusting Joystick Sensitivity
-Edit [`input.cpp`](input.cpp) — change the threshold values:
+Edit [`input.cpp`](input.cpp) and change these values:
 ```cpp
 bool input_left()  { return analogRead(JOY_X) < 1200; }  // Lower = more sensitive
 bool input_right() { return analogRead(JOY_X) > 2800; }  // Lower = more sensitive
@@ -247,9 +221,7 @@ Edit [`constants.h`](constants.h):
 #define MOV_SPEED           .2          // Walk speed
 ```
 
----
-
-## 📜 Credits & License
+## Credits & License
 
 - **Original game and engine:** [doom-nano](https://github.com/daveruiz/doom-nano) by [daveruiz](https://github.com/daveruiz), with display and sound work by [@miracoly](https://github.com/miracoli), as credited there
 - **Sprites:** the original project took them from [The Spriters Resource](https://www.spriters-resource.com)
